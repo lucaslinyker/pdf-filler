@@ -1,47 +1,60 @@
 import type { NotificationForm } from './notification.types'
+import { getCurrentLocalDateIso } from '../../utils/dates'
 
 /** Estado inicial (vazio). Função para devolver sempre um objeto novo. */
-export const createEmptyForm = (): NotificationForm => ({
-  identification: {
-    notificationNumber: '',
-    notificationState: '',
-    notificationCity: '',
-    cbo: '',
-    cpf: '',
-    cns: '',
-    fullName: '',
-    motherName: '',
-    birthDate: '',
-    countryOfOrigin: '',
-    ethnicity: '',
-    passport: '',
-    zipCode: '',
-    residenceState: '',
-    residenceCity: '',
-    street: '',
-    number: '',
-    neighborhood: '',
-    complement: '',
-    mobilePhone: '',
-    contactPhone: '',
-  },
-  clinical: {
-    notificationDate: '',
-    symptomStartDate: '',
-    symptoms: [],
-    otherSymptoms: '',
-    conditions: [],
-    testTypes: [],
-    pcrRapidTestDate: '',
-    serologicalTestDate: '',
-    serologyTypes: [],
-    serologyResults: {},
-  },
-  closure: {
-    closureDate: '',
-    observations: '',
-  },
-})
+export const createEmptyForm = (): NotificationForm => {
+  const today = getCurrentLocalDateIso()
+
+  return {
+    identification: {
+      notificationNumber: '',
+      notificationState: 'SP',
+      notificationCity: 'Catanduva',
+      cbo: '',
+      cpf: '',
+      cns: '',
+      fullName: '',
+      motherName: '',
+      birthDate: '',
+      countryOfOrigin: '',
+      ethnicity: '',
+      passport: '',
+      zipCode: '',
+      residenceState: 'SP',
+      residenceCity: 'Catanduva',
+      street: '',
+      number: '',
+      neighborhood: '',
+      complement: '',
+      mobilePhone: '',
+      contactPhone: '',
+      // new
+      hasCpf: true,
+      isForeign: false,
+      isHealthProfessional: false,
+      isSecurityProfessional: false,
+      sex: 'female',
+      race: 'white',
+    },
+    clinical: {
+      notificationDate: today,
+      symptomStartDate: '',
+      symptoms: [],
+      otherSymptoms: '',
+      conditions: [],
+      testStatus: 'collected',
+      testTypes: ['rapid_antibody', 'rapid_antigen'],
+      pcrRapidTestDate: today,
+      serologicalTestDate: '',
+      serologyTypes: [],
+      serologyResults: {},
+    },
+    closure: {
+      closureDate: '',
+      observations: '',
+    },
+  }
+}
 
 /**
  * Dados FICTÍCIOS para testes e para calibrar o mapeamento em modo de

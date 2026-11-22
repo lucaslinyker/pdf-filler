@@ -21,3 +21,11 @@ export const formatDateBr = (value: string | undefined): string => {
   const parts = splitIsoDate(value)
   return parts ? parts.join('/') : ''
 }
+
+/** Função para gerar data atual com timezone local */
+export const getCurrentLocalDateIso = (): string => {
+  const now = new Date()
+  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000)
+
+  return local.toISOString().slice(0, 10)
+}
