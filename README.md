@@ -1,6 +1,6 @@
 # PDF Filler
 
-Preenche a ficha **e-SUS Notifica – SG suspeito de COVID-19 (05/10/2020)** por um formulário web em 3 etapas + revisão, e gera o PDF **sobrepondo** textos e "X" ao PDF original (`public/templates/covid-2020/template.pdf`). Tudo roda no navegador: sem backend, banco, login, localStorage ou envio de dados.
+Preenche a ficha **e-SUS Notifica – SG suspeito de COVID-19 (05/10/2020)** por um formulário web em 3 etapas + revisão, e gera o PDF **sobrepondo** textos e "X" ao PDF original (`public/templates/covid-2020/template.pdf`). Tudo roda no navegador: sem backend, banco, login, localStorage ou envio de dados do formulário. O único envio possível é opcional: relatórios técnicos de erro ao Sentry, somente se `VITE_SENTRY_DSN` for configurado (ver [docs/observability.md](docs/observability.md)).
 
 > Ferramenta auxiliar. Não substitui o sistema oficial e-SUS Notifica.
 
@@ -18,6 +18,7 @@ npm run build && npm run preview
 - `src/features/notification/` — modelo, opções (rótulos idênticos ao PDF), schema Zod, 3 etapas e revisão
 - `src/services/pdf/` — `field-mapper.ts` (dados → operações), `pdf-generator.ts` (pdf-lib), `text-layout.ts` (ajuste/quebra de texto), `coordinate-utils.ts`, `debug-overlay.ts`, `pdf-renderer.ts` (pdf.js)
 - `src/services/pdf/templates/covid-2020/coordinates.ts` — **único** lugar com posições (normalizadas 0–1, origem no canto superior esquerdo)
+- `src/services/diagnostics/` — diagnóstico de erros (logger, captura global, Sentry opcional) — ver [docs/observability.md](docs/observability.md)
 - `public/fonts/DejaVuSansCondensed.ttf` — fonte embutida (acentos/cedilha). Para usar Noto Sans, troque `FONT_FILE` em `pdf-fonts.ts`.
 
 ## Calibração

@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useCallback, useEffect, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { DevTools } from './components/layout/DevTools'
+import { ErrorBoundary } from './components/layout/ErrorBoundary'
 import { Footer, Header } from './components/layout/Header'
 import { Stepper, type StepDef } from './components/layout/Stepper'
 import { PdfPreview } from './components/pdf-preview/PdfPreview'
@@ -13,8 +14,10 @@ import { ReviewPanel } from './features/notification/components/ReviewPanel'
 import { createEmptyForm, createSampleForm } from './features/notification/notification.defaults'
 import { notificationSchema, type NotificationFormInput } from './features/notification/notification.schema'
 import type { NotificationForm } from './features/notification/notification.types'
+import { STEP_IDS, STEP_SECTIONS, validateStep, validateWholeForm } from './features/notification/notification.validation'
 import { usePdfGeneration } from './hooks/usePdfGeneration'
 import { useTemplateBytes } from './hooks/useTemplateBytes'
+import { setDiagnosticsContext } from './services/diagnostics/diagnostics'
 import { DEFAULT_FILE_NAME } from './services/pdf/pdf-constants'
 import { downloadPdf, printPdf } from './utils/download'
 
@@ -25,7 +28,6 @@ const STEPS: StepDef[] = [
   { id: 'review', title: 'Revisão e PDF' },
 ]
 const REVIEW = 3
-const STEP_FIELD = ['identification', 'clinical', 'closure'] as const
 
 export default function App() {
   const form = useForm<NotificationFormInput>({
@@ -41,6 +43,11 @@ export default function App() {
   const [debug, setDebug] = useState(false)
   const { result, generating, error, generate, reset: resetResult } = usePdfGeneration()
   const templateBytes = useTemplateBytes()
+
+  // Etapa atual anexada a todos os eventos de diagnóstico (inclusive erros globais).
+  useEffect(() => {
+    setDiagnosticsContext({ step: STEP_IDS[step] })
+  }, [step])
 
   // O PDF gerado fica desatualizado assim que qualquer campo muda.
   useEffect(() => {
@@ -63,16 +70,14 @@ export default function App() {
 
   const runGenerate = useCallback(
     async (withDebug: boolean) => {
-      await trigger() // exibe os erros de formato nos campos
-      const parsed = notificationSchema.safeParse(getValues())
-      if (!parsed.success) {
+      // Validação geral: exibe os erros nos campos e registra o diagnóstico.
+      const validation = await validateWholeForm({ trigger, getValues })
+      if (!validation.ok) {
         // Leva o usuário à primeira etapa que contém erro.
-        const section = parsed.error.issues[0]?.path[0]
-        const first = STEP_FIELD.findIndex((k) => k === section)
-        setStep(first >= 0 ? first : 0)
+        setStep(validation.firstInvalidStep)
         return
       }
-      if (await generate(parsed.data, withDebug)) {
+      if (await generate(validation.data, withDebug, validation.correlationId)) {
         setStale(false)
         setPane('preview')
       }
@@ -88,8 +93,8 @@ export default function App() {
 
   const next = async () => {
     if (step < REVIEW) {
-      const ok = await trigger(STEP_FIELD[step])
-      if (ok) setStep(step + 1)
+      // Valida apenas a seção da etapa atual; falhas são registradas no diagnóstico.
+      if (await validateStep({ trigger, getValues }, STEP_SECTIONS[step])) setStep(step + 1)
     }
   }
 
@@ -136,24 +141,26 @@ export default function App() {
             )}
 
             <form onSubmit={(e) => e.preventDefault()} noValidate className="space-y-5">
-              {step === 0 && <IdentificationForm />}
-              {step === 1 && <ClinicalForm />}
-              {step === 2 && <ClosureForm />}
-              {step === REVIEW && (
-                <ReviewPanel
-                  values={currentValues}
-                  generating={generating}
-                  hasResult={!!result}
-                  stale={stale}
-                  warnings={result?.warnings ?? []}
-                  error={error}
-                  onEditStep={setStep}
-                  onGenerate={() => void runGenerate(import.meta.env.DEV && debug)}
-                  onDownload={() => result && downloadPdf(result.bytes, DEFAULT_FILE_NAME)}
-                  onPrint={() => result && printPdf(result.bytes)}
-                  onClear={clearAll}
-                />
-              )}
+              <ErrorBoundary area="form" resetKey={step}>
+                {step === 0 && <IdentificationForm />}
+                {step === 1 && <ClinicalForm />}
+                {step === 2 && <ClosureForm />}
+                {step === REVIEW && (
+                  <ReviewPanel
+                    values={currentValues}
+                    generating={generating}
+                    hasResult={!!result}
+                    stale={stale}
+                    warnings={result?.warnings ?? []}
+                    error={error}
+                    onEditStep={setStep}
+                    onGenerate={() => void runGenerate(import.meta.env.DEV && debug)}
+                    onDownload={() => result && downloadPdf(result.bytes, DEFAULT_FILE_NAME)}
+                    onPrint={() => result && printPdf(result.bytes)}
+                    onClear={clearAll}
+                  />
+                )}
+              </ErrorBoundary>
 
               <div className="flex items-center justify-between border-t border-slate-200 pt-4">
                 <Button onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0}>
@@ -172,7 +179,9 @@ export default function App() {
 
           <div className={`${pane === 'preview' ? 'block' : 'hidden'} min-w-0 lg:block`}>
             <div className="h-[calc(100vh-7rem)] min-h-[480px] lg:sticky lg:top-4">
-              <PdfPreview bytes={previewBytes} caption={caption} />
+              <ErrorBoundary area="preview" resetKey={previewBytes}>
+                <PdfPreview bytes={previewBytes} caption={caption} />
+              </ErrorBoundary>
             </div>
           </div>
         </main>
