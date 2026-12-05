@@ -16,7 +16,6 @@ import {
 } from '../../../utils/masks'
 import { RACE_OPTIONS, SEX_OPTIONS, UF_LIST } from '../notification.options'
 import type { NotificationFormInput } from '../notification.schema'
-import { Button } from '../../../components/ui/Button.tsx'
 
 export function IdentificationForm() {
   const { control, setValue } = useFormContext<NotificationFormInput>()
@@ -28,8 +27,6 @@ export function IdentificationForm() {
   return (
     <div className="space-y-5">
       <Section title="Informações da notificação">
-        <Button type="button" variant={"danger"} className="btn" onClick={() => { throw new Error('Sentry Test') }}>Test an error</Button>
-
         <FieldGrid cols={3}>
           <TextField
             name="identification.notificationNumber"
