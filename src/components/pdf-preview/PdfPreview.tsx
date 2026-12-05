@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { reportError } from '../../services/diagnostics/diagnostics'
 import type { LoadedPdf } from '../../services/pdf/pdf-renderer'
 import { Button } from '../ui/Button'
 
@@ -44,8 +45,10 @@ export function PdfPreview({ bytes, caption }: PdfPreviewProps) {
       loaded = p
       setPdf(p)
     })
-    .catch(() => {
-      if (!cancelled) setError('Não foi possível exibir o PDF.')
+    .catch((e: unknown) => {
+      if (cancelled) return
+      reportError('pdf_preview_error', e, { action: 'preview', details: { phase: 'load' } })
+      setError('Não foi possível exibir o PDF.')
     })
     return () => {
       cancelled = true
@@ -71,7 +74,9 @@ export function PdfPreview({ bytes, caption }: PdfPreviewProps) {
     if (!pdf || !canvas || cssWidth <= 0) return
     const task = pdf.render(canvas, cssWidth)
     task.promise.catch((e: unknown) => {
-      if ((e as { name?: string })?.name !== 'RenderingCancelledException') setError('Falha ao renderizar o PDF.')
+      if ((e as { name?: string })?.name === 'RenderingCancelledException') return
+      reportError('pdf_preview_error', e, { action: 'preview', details: { phase: 'render' } })
+      setError('Falha ao renderizar o PDF.')
     })
     return () => task.cancel()
   }, [pdf, cssWidth])
