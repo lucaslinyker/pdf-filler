@@ -11,9 +11,11 @@ interface StepperProps {
 
 /** Indicador de etapa + navegação direta entre as etapas. */
 export function Stepper({ steps, current, onSelect }: StepperProps) {
+  // Com mais de quatro etapas os cartões ficam estreitos: menos margem e fonte menor até `xl`.
+  const compact = steps.length > 4
   return (
     <nav aria-label="Etapas do formulário">
-      <ol className="grid grid-cols-4 gap-2">
+      <ol className={`grid gap-2 ${compact ? 'grid-cols-3 sm:grid-cols-5' : 'grid-cols-4'}`}>
         {steps.map((step, i) => {
           const active = i === current
           const done = i < current
@@ -23,7 +25,7 @@ export function Stepper({ steps, current, onSelect }: StepperProps) {
                 type="button"
                 onClick={() => onSelect(i)}
                 aria-current={active ? 'step' : undefined}
-                className={`flex w-full flex-col items-start gap-1 h-full justify-between rounded-lg border px-3 py-2 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 ${
+                className={`flex w-full flex-col items-start gap-1 h-full justify-between rounded-lg border py-2 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 ${compact ? 'px-2 xl:px-3' : 'px-3'} ${
                   active
                     ? 'border-teal-700 bg-teal-50'
                     : done
@@ -38,7 +40,7 @@ export function Stepper({ steps, current, onSelect }: StepperProps) {
                 >
                   {done ? '✓' : i + 1}
                 </span>
-                <span className={`text-xs font-medium leading-tight sm:text-sm ${active ? 'text-teal-900' : 'text-slate-700'}`}>
+                <span className={`text-xs font-medium leading-tight ${compact ? 'xl:text-sm' : 'sm:text-sm'} ${active ? 'text-teal-900' : 'text-slate-700'}`}>
                   {step.title}
                 </span>
               </button>

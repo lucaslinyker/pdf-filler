@@ -1,19 +1,21 @@
 import { useCallback, useState } from 'react'
-import type { NotificationForm } from '../features/notification/notification.types'
 import { reportError } from '../services/diagnostics/diagnostics'
-import type { GenerationResult } from '../services/pdf/pdf-generator'
+import type { GenerationResult } from '../services/pdf/pdf-engine'
 
-type GeneratorModule = Pick<typeof import('../services/pdf/pdf-generator'), 'generateNotificationPdf'>
+/** Importa sob demanda o módulo que gera o PDF de uma ficha. */
+export type GeneratorLoader<TForm> = () => Promise<{
+  generateNotificationPdf: (form: TForm, options: { debug: boolean }) => Promise<GenerationResult>
+}>
 
 /**
  * Gera o PDF registrando falhas inesperadas no diagnóstico.
  * Separa a falha ao baixar o módulo (ex.: chunk ausente após novo deploy)
  * da falha durante a geração. Nunca registra dados do paciente.
  */
-export async function generatePdfSafely(
-  form: NotificationForm,
+export async function generatePdfSafely<TForm>(
+  form: TForm,
   options: { debug: boolean; correlationId?: string },
-  load: () => Promise<GeneratorModule> = () => import('../services/pdf/pdf-generator'),
+  load: GeneratorLoader<TForm>,
 ): Promise<GenerationResult | null> {
   let phase: 'load_module' | 'generate' = 'load_module'
   try {
@@ -31,16 +33,16 @@ export async function generatePdfSafely(
 }
 
 /** Estado da geração do PDF. Os bytes ficam apenas em memória. */
-export function usePdfGeneration() {
+export function usePdfGeneration<TForm>(load: GeneratorLoader<TForm>) {
   const [result, setResult] = useState<GenerationResult | null>(null)
   const [generating, setGenerating] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const generate = useCallback(async (form: NotificationForm, debug: boolean, correlationId?: string) => {
+  const generate = useCallback(async (form: TForm, debug: boolean, correlationId?: string) => {
     setGenerating(true)
     setError(null)
     try {
-      const generated = await generatePdfSafely(form, { debug, correlationId })
+      const generated = await generatePdfSafely(form, { debug, correlationId }, load)
       if (!generated) {
         setError('Não foi possível gerar o PDF. Verifique se o modelo e a fonte foram carregados e tente novamente.')
         return false
@@ -50,7 +52,7 @@ export function usePdfGeneration() {
     } finally {
       setGenerating(false)
     }
-  }, [])
+  }, [load])
 
   const reset = useCallback(() => {
     setResult(null)
