@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { reportError } from '../../services/diagnostics/diagnostics'
 import type { LoadedPdf } from '../../services/pdf/pdf-renderer'
 import { Button } from '../ui/Button'
@@ -13,13 +13,39 @@ type Zoom = 'fit' | number
 
 const ZOOM_STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2]
 
+interface PageCanvasProps {
+  pdf: LoadedPdf
+  pageIndex: number
+  cssWidth: number
+  onError: () => void
+}
+
+function PageCanvas({ pdf, pageIndex, cssWidth, onError }: PageCanvasProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+
+  // Renderiza a página sempre que documento, largura ou zoom mudam.
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas || cssWidth <= 0) return
+    const task = pdf.render(canvas, cssWidth, pageIndex)
+    task.promise.catch((e: unknown) => {
+      if ((e as { name?: string })?.name === 'RenderingCancelledException') return
+      reportError('pdf_preview_error', e, { action: 'preview', details: { phase: 'render', page: pageIndex + 1 } })
+      onError()
+    })
+    return () => task.cancel()
+  }, [pdf, pageIndex, cssWidth, onError])
+
+  const label = pdf.pageCount > 1 ? `Pré-visualização do PDF, página ${pageIndex + 1}` : 'Pré-visualização do PDF'
+  return <canvas ref={canvasRef} className="mx-auto block bg-white shadow-md" aria-label={label} />
+}
+
 /**
- * Visualização com pdf.js: página inteira, proporção A4 preservada, ajuste à
+ * Visualização com pdf.js: todas as páginas, proporção A4 preservada, ajuste à
  * largura disponível ou zoom manual.
  */
 export function PdfPreview({ bytes, caption }: PdfPreviewProps) {
   const containerRef = useRef<HTMLDivElement>(null)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
   const [pdf, setPdf] = useState<LoadedPdf | null>(null)
   const [width, setWidth] = useState(0)
   const [zoom, setZoom] = useState<Zoom>('fit')
@@ -68,18 +94,7 @@ export function PdfPreview({ bytes, caption }: PdfPreviewProps) {
 
   const cssWidth = zoom === 'fit' ? width : Math.round((pdf?.pageWidth ?? 595) * zoom * (96 / 72))
 
-  // Renderiza a página sempre que documento, largura ou zoom mudam.
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!pdf || !canvas || cssWidth <= 0) return
-    const task = pdf.render(canvas, cssWidth)
-    task.promise.catch((e: unknown) => {
-      if ((e as { name?: string })?.name === 'RenderingCancelledException') return
-      reportError('pdf_preview_error', e, { action: 'preview', details: { phase: 'render' } })
-      setError('Falha ao renderizar o PDF.')
-    })
-    return () => task.cancel()
-  }, [pdf, cssWidth])
+  const onRenderError = useCallback(() => setError('Falha ao renderizar o PDF.'), [])
 
   const stepZoom = (dir: 1 | -1) => {
     const current = zoom === 'fit' ? (width / ((pdf?.pageWidth ?? 595) * (96 / 72))) : zoom
@@ -114,7 +129,11 @@ export function PdfPreview({ bytes, caption }: PdfPreviewProps) {
         ) : !pdf ? (
           <p className="p-4 text-sm text-slate-500">Carregando visualização…</p>
         ) : (
-          <canvas ref={canvasRef} className="mx-auto block bg-white shadow-md" aria-label="Pré-visualização do PDF" />
+          <div className="space-y-3">
+            {Array.from({ length: pdf.pageCount }, (_, i) => (
+              <PageCanvas key={i} pdf={pdf} pageIndex={i} cssWidth={cssWidth} onError={onRenderError} />
+            ))}
+          </div>
         )}
       </div>
     </div>
