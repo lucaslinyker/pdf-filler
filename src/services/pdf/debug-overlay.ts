@@ -1,6 +1,5 @@
 import { PDFFont, PDFPage, rgb } from 'pdf-lib'
 import { baselineFromCenter, toPdfPoint, type MediaBox } from './coordinate-utils'
-import type { TemplateCoordinates } from './types'
 
 /**
  * Camada de calibração (somente desenvolvimento): grade 5 % × 5 %, cruz em cada
@@ -15,7 +14,7 @@ const isNum = (v: unknown): v is number => typeof v === 'number'
 
 /** Percorre o mapa de coordenadas e devolve os pontos nomeados. */
 export const collectMarkers = (
-  coordinates: TemplateCoordinates,
+  coordinates: object,
 ): { name: string; x: number; y: number; kind: 'check' | 'text' | 'cell' }[] => {
   const out: { name: string; x: number; y: number; kind: 'check' | 'text' | 'cell' }[] = []
   const walk = (node: Node, path: string) => {
@@ -51,7 +50,7 @@ export const drawDebugOverlay = (
   page: PDFPage,
   font: PDFFont,
   box: MediaBox,
-  coordinates: TemplateCoordinates,
+  coordinates: object,
 ): void => {
   // Grade a cada 5 % (linha mais forte a cada 25 %)
   for (let i = 0; i <= 20; i++) {
