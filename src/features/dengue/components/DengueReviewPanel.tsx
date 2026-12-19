@@ -45,6 +45,7 @@ const buildRows = (f: DengueForm) => {
   const identification: ReviewRow[] = [
     ['Agravo/doença', labelOfOption(DISEASE_OPTIONS, i.disease)],
     ['Data da notificação', formatDateBr(i.notificationDate)],
+    ['Data dos primeiros sintomas', formatDateBr(i.symptomOnsetDate)],
     ['UF e município de notificação', `${FIXED_TEXTS.notificationState} · ${FIXED_TEXTS.notificationCity}`],
     ['Unidade de saúde', FIXED_TEXTS.healthUnit],
     ['Nome do paciente', i.patientName ?? ''],

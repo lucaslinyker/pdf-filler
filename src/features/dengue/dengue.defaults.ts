@@ -13,6 +13,7 @@ export const createEmptyDengueForm = (now: Date = new Date()): DengueForm => ({
   identification: {
     disease: '1',
     notificationDate: todayIso(now),
+    symptomOnsetDate: '', // sem sugestão: só quem preenche sabe a data
     patientName: '',
     birthDate: '',
     age: '',
@@ -58,6 +59,7 @@ export const createSampleDengueForm = (): DengueForm => {
     identification: {
       disease: '1',
       notificationDate: '2026-11-01',
+      symptomOnsetDate: '2026-10-28',
       patientName: 'JOÃO AUGUSTO DA CONCEIÇÃO PEREIRA',
       birthDate: '1985-03-27',
       age: '41',

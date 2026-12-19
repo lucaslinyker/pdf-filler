@@ -78,6 +78,7 @@ export const dengueSchema = z.object({
   identification: z.object({
     disease: z.enum(['1', '2']),
     notificationDate: isoDate,
+    symptomOnsetDate: isoDate,
     patientName: text(120),
     birthDate: isoDate.refine((v) => !v || !isValidIsoDate(v) || v <= todayIso(), 'Data de nascimento no futuro'),
     age: z

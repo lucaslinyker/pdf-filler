@@ -15,6 +15,7 @@ export interface DengueForm {
   identification: {
     disease: Disease // 2
     notificationDate?: string // 3
+    symptomOnsetDate?: string // 7
     patientName?: string // 8
     birthDate?: string // 9
     age?: string // 10

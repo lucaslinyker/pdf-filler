@@ -186,12 +186,21 @@ describe('PDF gerado', () => {
     expect(check([page2.hospitalized, ...Object.values(page2.alarmSigns), ...Object.values(page2.severeDengue)], 1)).toBe(25)
   })
 
+  it('campo 7: cada dígito da data fica entre as divisórias impressas', () => {
+    const digits = added[0].filter((g) => g.x > 442 && g.x < 566 && g.y > 236 && g.y < 249).sort((a, b) => a.x - b.x)
+    expect(digits.map((g) => g.text).join('')).toBe('28102026')
+    const edges = [442.4, 458.8, 474.4, 487.9, 502.8, 516.7, 531.5, 546.4, 566.7] // medidas no modelo
+    digits.forEach((g, i) => {
+      expect(g.x).toBeGreaterThan(edges[i])
+      expect(g.x + g.width).toBeLessThan(edges[i + 1])
+    })
+  })
+
   it('não escreve em nenhuma região excluída', () => {
     // [página, esquerda, topo, direita, base] em pontos, medidos no modelo
     const excluded: [string, number, number, number, number, number][] = [
       ['5 IBGE', 0, 478, 194, 566, 221],
       ['6 código', 0, 339, 227, 440, 250],
-      ['7', 0, 443, 225, 567, 249],
       ['18 IBGE e 19', 0, 324, 377, 564, 400],
       ['21 código', 0, 478, 403, 564, 427],
       ['24', 0, 409, 428, 563, 452],

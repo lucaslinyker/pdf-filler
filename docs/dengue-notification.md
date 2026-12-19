@@ -25,12 +25,12 @@ Compartilhado com a COVID: `services/pdf/pdf-engine.ts` (desenho), `services/for
 
 | Etapa | Campos da ficha |
 |---|---|
-| Identificação | 2, 3, 8 a 16 (1, 4, 5 e 6 aparecem só como informação) |
+| Identificação | 2, 3, 7, 8 a 16 (1, 4, 5 e 6 aparecem só como informação) |
 | Residência | 18, 20, 21, 22, 23, 26, 27, 28 (17 só como informação) |
 | Dados clínicos | 31, 32, 33, 34 |
 | Internação e gravidade | 50, 51 a 55 (condicionais), 68, 70 |
 
-**Omitidos** (sem campo na tela e sem coordenada): 7, 19, 24, 25, 29, 30, 35 a 49, 56 a 67, 69, 71, todos os
+**Omitidos** (sem campo na tela e sem coordenada): 19, 24, 25, 29, 30, 35 a 49, 56 a 67, 69, 71, todos os
 códigos IBGE e de unidade, observações adicionais e nome/função/assinatura do investigador.
 
 ### Textos fixos
@@ -42,7 +42,7 @@ de `FIXED_TEXTS`. Para usar em outra unidade, altere essa constante.
 ## Comportamento
 
 - **Valores padrão:** campo 2 = `1 - Dengue`; 3 e 31 = data atual do computador, editáveis; 50 = `2 - Não`;
-  33, 34, 68 e 70 em branco.
+  7 (primeiros sintomas), 33, 34, 68 e 70 em branco.
 - **Nada é obrigatório** além do que já tem valor inicial. Valida-se apenas o formato do que foi preenchido.
 - **"Marcar respostas em branco como Não":** está nas etapas 3 e 4 e age sobre as 45 respostas dos campos 33, 34, 68
   e 70 de uma vez. Só preenche as vazias com `2`; respostas `1` e `2` e todos os outros campos ficam como estão.

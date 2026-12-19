@@ -56,6 +56,15 @@ describe('valores padrão', () => {
     expect(createEmptyDengueForm().identification.notificationDate).toBe(todayIso())
   })
 
+  it('campo 7 (primeiros sintomas) começa vazio, é opcional e aparece na tela e na revisão', () => {
+    expect(createEmptyDengueForm().identification.symptomOnsetDate).toBe('')
+    const html = render(createElement(IdentificationStep, { onDiseaseChange: noop }))
+    expect(html).toContain('Data dos primeiros sintomas')
+    expect(html).toMatch(/<input id="identification-symptomOnsetDate"[^>]*value=""/)
+    expect(review(createEmptyDengueForm())).not.toContain('Data dos primeiros sintomas')
+    expect(review(createSampleDengueForm())).toContain('28/10/2026')
+  })
+
   it('respostas 33 (14), 34 (7), 68 (9) e 70 (15) começam em branco', () => {
     expect(countBlankAnswers(createEmptyDengueForm())).toEqual({ byField: { 33: 14, 34: 7, 68: 9, 70: 15 }, total: 45 })
   })
@@ -64,7 +73,7 @@ describe('valores padrão', () => {
     const f = createEmptyDengueForm()
     expect(Object.keys(f)).toEqual(['identification', 'residence', 'clinical', 'severity'])
     expect(Object.keys(f.identification)).toEqual([
-      'disease', 'notificationDate', 'patientName', 'birthDate', 'age', 'ageUnit', 'sex', 'pregnancy', 'race',
+      'disease', 'notificationDate', 'symptomOnsetDate', 'patientName', 'birthDate', 'age', 'ageUnit', 'sex', 'pregnancy', 'race',
       'education', 'cns', 'motherName',
     ])
     expect(Object.keys(f.residence)).toEqual([
@@ -94,6 +103,7 @@ describe('schema', () => {
     expect(parse((f) => { f.clinical.signs.fever = '9' as never }).success).toBe(false)
     expect(parse((f) => { f.severity.hospitalization.occurred = '3' as never }).success).toBe(false)
     expect(parse((f) => { f.identification.race = '8' }).success).toBe(false)
+    expect(parse((f) => { f.identification.symptomOnsetDate = '2026-02-31' }).success).toBe(false)
     expect(parse((f) => { f.identification.birthDate = '2026-02-31' }).success).toBe(false)
     expect(parse((f) => { f.identification.birthDate = '2999-01-01' }).success).toBe(false)
     expect(parse((f) => { f.residence.zipCode = '123' }).success).toBe(false)
@@ -185,7 +195,7 @@ describe('interface', () => {
       createElement(ResidenceStep), createElement(ClinicalStep), createElement(SeverityStep),
     ].map((n) => render(n, withOccurred('1'))).join('') + review(createSampleDengueForm())
     for (const excluded of [
-      'Primeiros Sintomas', 'IBGE', 'Distrito', 'Geo campo', 'Zona', 'Sorologia', 'PRNT', 'NS1', 'RT-PCR', 'Sorotipo',
+      'IBGE', 'Distrito', 'Geo campo', 'Zona', 'Sorologia', 'PRNT', 'NS1', 'RT-PCR', 'Sorotipo',
       'autóctone', 'Classificação', 'Evolução', 'Óbito', 'Encerramento', 'Data de início', 'Código',
     ]) {
       expect(html.toLowerCase()).not.toContain(excluded.toLowerCase())

@@ -61,6 +61,7 @@ export const buildDengueDrawOps = (form: DengueForm): [DrawOp[], DrawOp[]] => {
   // ── Identificação ────────────────────────────────────────────────────────
   a.code('identification.disease', id.disease, p1.disease)
   a.date('identification.notificationDate', id.notificationDate, p1.notificationDate)
+  a.date('identification.symptomOnsetDate', id.symptomOnsetDate, p1.symptomOnsetDate)
   a.text('identification.patientName', id.patientName, p1.patientName)
   a.date('identification.birthDate', id.birthDate, p1.birthDate)
   a.cells('identification.age', spreadDigits(id.age, p1.age.xs.length), p1.age)

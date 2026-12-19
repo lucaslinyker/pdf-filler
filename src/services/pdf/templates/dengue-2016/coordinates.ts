@@ -6,7 +6,7 @@
  * das células (`| | |`) pela renderização em alta resolução. Os auxiliares
  * convertem para coordenadas NORMALIZADAS (0–1), usadas pelo motor.
  *
- * Campos não utilizados (7, 19, 24, 25, 29, 30, 35–49, 56–67, 69, 71 e códigos
+ * Campos não utilizados (19, 24, 25, 29, 30, 35–49, 56–67, 69, 71 e códigos
  * IBGE/unidade) não têm coordenada: é impossível o gerador escrever neles.
  */
 import type { AlarmSignKey, ClinicalSignKey, PreexistingConditionKey, SevereDengueKey } from '../../../../features/dengue/dengue.types'
@@ -45,6 +45,7 @@ export const page1 = {
   notificationState: cells([54.8, 68.6, 81.7], 216), // 4 (fixo)
   notificationCity: text(88, 214.3, 470), // 5 (fixo)
   healthUnit: text(58, 243, 334), // 6 (fixo)
+  symptomOnsetDate: cells([443.5, 458.8, 474.4, 487.9, 502.8, 516.7, 531.5, 546.4, 561.5], 243), // 7
   patientName: text(54, 273, 430), // 8
   birthDate: cells([442.5, 457.9, 472.8, 486.9, 502.5, 515.7, 530.6, 545.5, 560.5], 274.5), // 9
   age: cells([58, 73.2, 87.3, 101.5], 304), // 10
