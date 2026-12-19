@@ -25,12 +25,12 @@ Compartilhado com a COVID: `services/pdf/pdf-engine.ts` (desenho), `services/for
 
 | Etapa | Campos da ficha |
 |---|---|
-| Identificação | 2, 3, 7, 8 a 16 (1, 4, 5 e 6 aparecem só como informação) |
+| Identificação | 2, 3, 7, 8 a 16 (4, 5 e 6 aparecem só como informação) |
 | Residência | 18, 20, 21, 22, 23, 26, 27, 28 (17 só como informação) |
 | Dados clínicos | 31, 32, 33, 34 |
 | Internação e gravidade | 50, 51 a 55 (condicionais), 68, 70 |
 
-**Omitidos** (sem campo na tela e sem coordenada): 19, 24, 25, 29, 30, 35 a 49, 56 a 67, 69, 71, todos os
+**Omitidos** (sem campo na tela e sem coordenada): 1 (o modelo já traz "2 - Individual" impresso), 19, 24, 25, 29, 30, 35 a 49, 56 a 67, 69, 71, todos os
 códigos IBGE e de unidade, observações adicionais e nome/função/assinatura do investigador.
 
 ### Textos fixos

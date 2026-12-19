@@ -15,7 +15,7 @@ import { FixedValue } from './FixedValue'
 
 const maskAge = (value: string) => onlyDigits(value).slice(0, 3)
 
-/** Campos 1 a 16. */
+/** Campos 2 a 16. */
 export function IdentificationStep({ onDiseaseChange }: { onDiseaseChange: () => void }) {
   return (
     <div className="space-y-5">
@@ -24,7 +24,6 @@ export function IdentificationStep({ onDiseaseChange }: { onDiseaseChange: () =>
           <DiseaseField options={DISEASE_OPTIONS} onChange={onDiseaseChange} />
           <TextField name="identification.notificationDate" label="Data da notificação" type="date" />
           <TextField name="identification.symptomOnsetDate" label="Data dos primeiros sintomas" type="date" />
-          <FixedValue label="Tipo de notificação" value="2 - Individual" />
           <FixedValue
             label="UF e município de notificação"
             value={`${FIXED_TEXTS.notificationState} · ${FIXED_TEXTS.notificationCity}`}

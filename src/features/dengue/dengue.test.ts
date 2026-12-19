@@ -195,7 +195,7 @@ describe('interface', () => {
       createElement(ResidenceStep), createElement(ClinicalStep), createElement(SeverityStep),
     ].map((n) => render(n, withOccurred('1'))).join('') + review(createSampleDengueForm())
     for (const excluded of [
-      'IBGE', 'Distrito', 'Geo campo', 'Zona', 'Sorologia', 'PRNT', 'NS1', 'RT-PCR', 'Sorotipo',
+      'Tipo de notificação', 'IBGE', 'Distrito', 'Geo campo', 'Zona', 'Sorologia', 'PRNT', 'NS1', 'RT-PCR', 'Sorotipo',
       'autóctone', 'Classificação', 'Evolução', 'Óbito', 'Encerramento', 'Data de início', 'Código',
     ]) {
       expect(html.toLowerCase()).not.toContain(excluded.toLowerCase())
