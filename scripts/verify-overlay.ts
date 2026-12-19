@@ -5,6 +5,8 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { StandardFonts } from 'pdf-lib'
+import { createSampleDengueForm } from '../src/features/dengue/dengue.defaults'
+import { generateDenguePdf } from '../src/services/pdf/dengue-generator'
 import { generateNotificationPdf } from '../src/services/pdf/pdf-generator'
 import { createSampleForm } from '../src/features/notification/notification.defaults'
 
@@ -18,6 +20,18 @@ for (const debug of [false, true]) {
     debug,
   })
   const out = `/tmp/sample${debug ? '-debug' : ''}.pdf`
+  writeFileSync(out, bytes)
+  console.log(out, bytes.length, 'bytes', 'avisos:', JSON.stringify(warnings))
+}
+
+const dengueTemplate = readFileSync('public/templates/dengue-2016/template.pdf')
+for (const debug of [false, true]) {
+  const { bytes, warnings } = await generateDenguePdf(createSampleDengueForm(), {
+    templateBytes: dengueTemplate,
+    fontProvider,
+    debug,
+  })
+  const out = `/tmp/sample-dengue${debug ? '-debug' : ''}.pdf`
   writeFileSync(out, bytes)
   console.log(out, bytes.length, 'bytes', 'avisos:', JSON.stringify(warnings))
 }

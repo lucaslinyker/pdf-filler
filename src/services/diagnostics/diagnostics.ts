@@ -35,7 +35,10 @@ export type DiagnosticAction =
 /** `warning`: falha esperada (ex.: campo com formato inválido). `error`: falha inesperada da aplicação. */
 export type DiagnosticSeverity = 'warning' | 'error'
 
-export type FormStepId = 'identification' | 'clinical' | 'closure' | 'review'
+/** Ficha em preenchimento — permite separar os eventos de cada formulário. */
+export type FormType = 'covid' | 'dengue'
+
+export type FormStepId = 'identification' | 'residence' | 'clinical' | 'closure' | 'severity' | 'review'
 
 export interface ValidationIssueSummary {
   /** Caminho completo do campo, ex.: `clinical.notificationDate`. */
@@ -60,6 +63,7 @@ export interface DiagnosticEvent {
   sessionId: string
   /** Agrupa eventos de uma mesma operação (ex.: validação + falha de geração). */
   correlationId: string
+  formType?: FormType
   step?: FormStepId
   action?: DiagnosticAction
   /** `step`: validação de uma etapa; `form`: validação do formulário inteiro. */
@@ -93,6 +97,7 @@ const randomId = (): string => {
 
 interface State {
   sessionId: string
+  formType?: FormType
   step?: FormStepId
   buffer: DiagnosticEvent[]
   /** Erros originais de cada evento do buffer, para repassar a sinks registrados depois. */
@@ -117,8 +122,9 @@ export const newCorrelationId = (): string => randomId().slice(0, 8)
 
 export const getSessionId = (): string => state.sessionId
 
-/** Etapa atual do formulário, anexada automaticamente a todos os eventos. */
-export function setDiagnosticsContext(ctx: { step?: FormStepId }): void {
+/** Ficha e etapa atuais, anexadas automaticamente a todos os eventos. */
+export function setDiagnosticsContext(ctx: { formType?: FormType; step?: FormStepId }): void {
+  state.formType = ctx.formType
   state.step = ctx.step
 }
 
@@ -144,6 +150,7 @@ export function logDiagnostic(input: DiagnosticInput, error?: unknown): Diagnost
   const { correlationId, severity, ...rest } = input
   const event: DiagnosticEvent = {
     ...rest,
+    formType: input.formType ?? state.formType,
     step: input.step ?? state.step,
     severity: severity ?? (input.event === 'validation_error' ? 'warning' : 'error'),
     timestamp: new Date().toISOString(),
@@ -205,6 +212,7 @@ export function formatDiagnostic(e: DiagnosticEvent): string {
   const lines = [`${PREFIX} ${e.event}`]
   const kv: [string, unknown][] = [
     ['Action', e.action],
+    ['Form', e.formType],
     ['Step', e.step],
     ['Scope', e.scope],
     ['Code', e.code],

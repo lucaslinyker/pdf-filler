@@ -5,21 +5,12 @@ import { toMultiLine, toSingleLine } from './text-layout'
 import type {
   CellsFieldSpec,
   CheckPoint,
-  MultilineFieldSpec,
+  DrawOp,
   TemplateCoordinates,
   TextFieldSpec,
 } from './types'
 
-/**
- * Operações de desenho independentes de biblioteca: o mapeador transforma os
- * dados do formulário + o mapa de coordenadas em uma lista de operações, e o
- * gerador as aplica sobre o PDF. Isso permite testar o mapeamento sem PDF.
- */
-export type DrawOp =
-  | { kind: 'text'; field: string; text: string; spec: TextFieldSpec }
-  | { kind: 'cells'; field: string; values: string[]; spec: CellsFieldSpec; extend: boolean }
-  | { kind: 'check'; field: string; point: CheckPoint }
-  | { kind: 'multiline'; field: string; text: string; spec: MultilineFieldSpec }
+export type { DrawOp } from './types'
 
 export const buildDrawOps = (form: NotificationForm, c: TemplateCoordinates): DrawOp[] => {
   const ops: DrawOp[] = []

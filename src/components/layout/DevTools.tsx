@@ -4,13 +4,15 @@ interface DevToolsProps {
   debug: boolean
   onToggleDebug: (value: boolean) => void
   onFillSample: () => void
+  /** Arquivo de coordenadas da ficha aberta. */
+  coordinatesPath: string
 }
 
 /**
  * Ferramentas de calibração. Só são montadas em desenvolvimento
  * (`import.meta.env.DEV`); na versão de produção ficam fora do bundle.
  */
-export function DevTools({ debug, onToggleDebug, onFillSample }: DevToolsProps) {
+export function DevTools({ debug, onToggleDebug, onFillSample, coordinatesPath }: DevToolsProps) {
   return (
     <div className="rounded-lg border border-dashed border-fuchsia-400 bg-fuchsia-50 p-3 text-xs text-fuchsia-900">
       <p className="mb-2 font-semibold">Modo de desenvolvimento · calibração do mapeamento</p>
@@ -24,7 +26,7 @@ export function DevTools({ debug, onToggleDebug, onFillSample }: DevToolsProps) 
         </Button>
       </div>
       <p className="mt-2 text-fuchsia-800">
-        Ajuste as posições em <code>src/services/pdf/templates/covid-2020/coordinates.ts</code>; a página recarrega sozinha.
+        Ajuste as posições em <code>{coordinatesPath}</code>; a página recarrega sozinha.
       </p>
     </div>
   )

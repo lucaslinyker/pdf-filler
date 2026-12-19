@@ -63,7 +63,7 @@ function sentrySink(event: DiagnosticEvent, error?: unknown): void {
       category: 'diagnostics',
       level: 'warning',
       message: event.event,
-      data: { action: event.action, step: event.step, scope: event.scope, field: event.field, code: event.code, issues },
+      data: { formType: event.formType, action: event.action, step: event.step, scope: event.scope, field: event.field, code: event.code, issues },
     })
     return
   }
@@ -71,6 +71,7 @@ function sentrySink(event: DiagnosticEvent, error?: unknown): void {
   Sentry.withScope((scope) => {
     scope.setTags({
       diagnostic_event: event.event,
+      form_type: event.formType,
       action: event.action,
       step: event.step,
       scope: event.scope,

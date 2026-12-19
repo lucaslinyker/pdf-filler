@@ -1,14 +1,16 @@
 import { Controller, get, useFormContext, type FieldPath } from 'react-hook-form'
+import type { DengueFormInput } from '../../features/dengue/dengue.schema'
 import type { NotificationFormInput } from '../../features/notification/notification.schema'
 import type { Option } from '../../features/notification/notification.options'
 import { FieldShell, GroupShell } from './FieldShell'
 
-export type FieldName = FieldPath<NotificationFormInput>
+/** Campo de qualquer uma das fichas (cada página fornece o próprio FormProvider). */
+export type FieldName = FieldPath<NotificationFormInput> | FieldPath<DengueFormInput>
 
 const useFieldError = (name: FieldName): string | undefined => {
   const {
     formState: { errors },
-  } = useFormContext<NotificationFormInput>()
+  } = useFormContext()
   const err = get(errors, name) as { message?: string } | undefined
   return err?.message
 }
@@ -43,7 +45,7 @@ export function TextField({
   className,
   autoComplete = 'off',
 }: TextFieldProps) {
-  const { control } = useFormContext<NotificationFormInput>()
+  const { control } = useFormContext()
   const error = useFieldError(name)
   return (
     <FieldShell id={idOf(name)} label={label} error={error} hint={hint} className={className}>
@@ -85,7 +87,7 @@ export function TextAreaField({
   maxLength?: number
   rows?: number
 }) {
-  const { control } = useFormContext<NotificationFormInput>()
+  const { control } = useFormContext()
   const error = useFieldError(name)
   return (
     <FieldShell id={idOf(name)} label={label} error={error} hint={hint}>
@@ -128,11 +130,11 @@ export function SelectField({
 }: {
   name: FieldName
   label: string
-  options: readonly string[]
+  options: readonly (string | Option)[]
   placeholder?: string
   className?: string
 }) {
-  const { control } = useFormContext<NotificationFormInput>()
+  const { control } = useFormContext()
   const error = useFieldError(name)
   return (
     <FieldShell id={idOf(name)} label={label} error={error} className={className}>
@@ -149,11 +151,14 @@ export function SelectField({
             className={`input ${error ? 'input-error' : ''}`}
           >
             <option value="">{placeholder}</option>
-            {options.map((o) => (
-              <option key={o} value={o}>
-                {o}
-              </option>
-            ))}
+            {options.map((o) => {
+              const { value, label: text } = typeof o === 'string' ? { value: o, label: o } : o
+              return (
+                <option key={value} value={value}>
+                  {text}
+                </option>
+              )
+            })}
           </select>
         )}
       />
@@ -173,7 +178,7 @@ export function YesNoField({
   /** Efeito colateral (ex.: limpar campos dependentes). */
   onChange?: (value: boolean | undefined) => void
 }) {
-  const { control } = useFormContext<NotificationFormInput>()
+  const { control } = useFormContext()
   const error = useFieldError(name)
   return (
     <Controller
@@ -222,7 +227,7 @@ export function RadioGroupField({
   columns?: 1 | 2 | 3
   onChange?: (value: string | undefined) => void
 }) {
-  const { control } = useFormContext<NotificationFormInput>()
+  const { control } = useFormContext()
   const error = useFieldError(name)
   const cols = { 1: '', 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3' }[columns]
   return (
@@ -274,7 +279,7 @@ export function CheckboxGroupField({
   columns?: 1 | 2 | 3
   hint?: string
 }) {
-  const { control } = useFormContext<NotificationFormInput>()
+  const { control } = useFormContext()
   const error = useFieldError(name)
   const cols = { 1: '', 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3' }[columns]
   return (

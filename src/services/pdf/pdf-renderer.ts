@@ -8,26 +8,30 @@ export interface LoadedPdf {
   /** Largura/altura da página 1 em pontos (escala 1). */
   pageWidth: number
   pageHeight: number
-  /** Renderiza a página 1 no canvas, na largura CSS pedida. Devolve `cancel`. */
-  render: (canvas: HTMLCanvasElement, cssWidth: number) => { promise: Promise<void>; cancel: () => void }
+  pageCount: number
+  /** Renderiza uma página (índice a partir de 0) no canvas, na largura CSS pedida. Devolve `cancel`. */
+  render: (canvas: HTMLCanvasElement, cssWidth: number, pageIndex?: number) => { promise: Promise<void>; cancel: () => void }
   destroy: () => void
 }
 
 /**
  * Abre um PDF a partir dos bytes (em memória — nenhuma URL é criada) e prepara
- * a renderização da primeira página com pdf.js.
+ * a renderização das páginas com pdf.js.
  */
 export const loadPdf = async (bytes: Uint8Array): Promise<LoadedPdf> => {
   // pdf.js transfere o buffer ao worker; passamos uma cópia para preservar o original.
   const task = getDocument({ data: bytes.slice() })
   const doc = await task.promise
-  const page = await doc.getPage(1)
-  const base = page.getViewport({ scale: 1 })
+  const pages = await Promise.all(Array.from({ length: doc.numPages }, (_, i) => doc.getPage(i + 1)))
+  const first = pages[0].getViewport({ scale: 1 })
 
   return {
-    pageWidth: base.width,
-    pageHeight: base.height,
-    render: (canvas, cssWidth) => {
+    pageWidth: first.width,
+    pageHeight: first.height,
+    pageCount: pages.length,
+    render: (canvas, cssWidth, pageIndex = 0) => {
+      const page = pages[pageIndex]
+      const base = page.getViewport({ scale: 1 })
       const scale = cssWidth / base.width
       const dpr = Math.min(window.devicePixelRatio || 1, 3)
       const viewport = page.getViewport({ scale: scale * dpr })

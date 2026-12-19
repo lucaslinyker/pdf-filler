@@ -23,11 +23,11 @@ src/services/diagnostics/diagnostics.ts  ──► console ([PDF Filler] …)
 | `services/diagnostics/global-handlers.ts` | `error` e `unhandledrejection` no `window` (registrados uma vez, em `main.tsx`) |
 | `services/diagnostics/monitoring.ts` / `sentry.ts` / `sentry-scrub.ts` | Sentry opcional, carregado sob demanda, e o filtro `beforeSend` |
 | `components/layout/ErrorBoundary.tsx` | Erros de renderização React + tela amigável |
-| `features/notification/notification.validation.ts` | Validação por etapa (`next`) e geral (`generate`), com diagnóstico |
+| `services/forms/form-validation.ts` | Validação por etapa (`next`) e geral (`generate`), com diagnóstico, comum às fichas |
 
 Cada evento tem: `event`, `severity` (`warning` = esperado, `error` = inesperado), `timestamp`,
 `sessionId` (muda a cada recarregamento), `correlationId` (liga eventos da mesma operação, por ex.
-validação + falha na geração), `step`, `action`, `scope` (`step` ou `form`), `code`, `field`, `message`
+validação + falha na geração), `formType` (`covid` ou `dengue`), `step`, `action`, `scope` (`step` ou `form`), `code`, `field`, `message`
 sanitizada e, conforme o caso, `issues`, `source` (arquivo/linha/coluna), `stack` e `details`.
 
 ## Eventos capturados

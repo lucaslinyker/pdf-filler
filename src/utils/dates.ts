@@ -21,3 +21,11 @@ export const formatDateBr = (value: string | undefined): string => {
   const parts = splitIsoDate(value)
   return parts ? parts.join('/') : ''
 }
+
+/** Data de hoje em `AAAA-MM-DD`, no fuso LOCAL (`toISOString` poderia devolver o dia seguinte à noite). */
+export const todayIso = (now: Date = new Date()): string =>
+  [
+    String(now.getFullYear()).padStart(4, '0'),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0'),
+  ].join('-')
